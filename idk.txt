@@ -1,0 +1,222 @@
+-- =====================================================================
+-- TYPE OR DIE: ULTIMATE RAYFIELD RESOLVER [MEGA DATABASE UPDATE]
+-- =====================================================================
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local config = {
+    autoFill = false,
+    aiProxyUrl = "", 
+    ultimateFallback = "hippopotomonstrosesquippedaliophobia" -- Longest fallback word
+}
+
+-- =====================================================================
+-- DATABASE & NORMALIZER
+-- =====================================================================
+local function normalize(text)
+    if not text then return "" end
+    local lower = string.lower(text)
+    local stripped = string.gsub(lower, "[%p%c]", "") 
+    return string.match(stripped, "^%s*(.-)%s*$") or stripped 
+end
+
+-- We've injected the massive list you provided into the brain!
+local exactDatabase = {
+    -- THE SCREENSHOT FIX
+    ["name a room in a house"] = "underground entertainment theater",
+    
+    -- GEOGRAPHY & HISTORY
+    ["country involved in ww1ww2"] = "union of the soviet socialist republics",
+    ["country in africa"] = "democratic republic of the congo",
+    ["country in south america"] = "bolivarian republic of venezuela",
+    ["country in asia"] = "united arab emirates",
+    ["worlds coldest countries"] = "united states of america",
+    ["name a cold country"] = "united states of america",
+    ["currency"] = "united arab emirates dirham",
+    ["famous war"] = "sierra leone civil war",
+    ["name a popular tourist destination"] = "the great wall of china",
+    
+    -- FOOD & COOKING
+    ["ice cream flavor"] = "chocolate chip cookie dough ice cream",
+    ["something you find on pizza"] = "roasted green pepper",
+    ["something you eat with your hands"] = "grilled cheese sandwich",
+    ["topping on a hamburger"] = "caramelized onions and american cheese",
+    ["popular fruit"] = "american elderberry",
+    ["vegetable"] = "brussels sprouts",
+    ["famous japanese food"] = "tamago kake gohan",
+    ["can you give something that is made of milk"] = "chocolate chip cookie dough ice cream",
+    
+    -- ENTERTAINMENT & POP CULTURE
+    ["disney movie"] = "the chronicles of narnia the lion the witch and the wardrobe",
+    ["harry potter movie"] = "harry potter and the deathly hallows part two",
+    ["pixar movie"] = "buzz lightyear of star command the adventure begins",
+    ["star wars movie"] = "star wars episode v the empire strikes back",
+    ["minecraft block"] = "waxed lightly weathered cut copper stairs",
+    ["game console"] = "super nintendo entertainment system",
+    ["popular game on roblox"] = "natural disaster survival",
+    ["social media app"] = "aol instant messenger",
+    ["movie streaming platform"] = "amazon prime video",
+    ["youtuber name"] = "daily dose of internet",
+    
+    -- SCHOOL & EVERYDAY OBJECTS
+    ["phobia"] = "hippopotomonstrosesquippedaliophobia",
+    ["school subject"] = "international baccalaureate middle years programme",
+    ["something on a desk in a school bag"] = "texas instruments graphing calculator",
+    ["way to listen to music"] = "noise cancelling headphones",
+    ["something found in a garage"] = "electric vehicle charger",
+    ["something that is cold"] = "chocolate chip cookie dough ice cream",
+    ["something you keep in the car"] = "global positioning system",
+    ["something you wear on your head"] = "firefighter helmet",
+    ["type of bear"] = "north american black bear",
+    ["way to exercise"] = "body weight exercises",
+    ["something in the ocean"] = "continental faultlines",
+    ["car color"] = "metallic gasoline blue green",
+    ["name a 3d shape"] = "rhombicosidodecahedron",
+    ["part of a car"] = "front steering and suspension",
+    ["what equipment do police use"] = "bullet proof vests",
+    ["what equipment do firefighters use"] = "fire extinguishers",
+    
+    -- ANIMALS & NATURE
+    ["name a tree type"] = "cherry blossom",
+    ["name an animal that has a shell"] = "leather back sea turtle",
+    ["name a flower"] = "chrysanthemum",
+    ["name a dog breed"] = "labrador retriever",
+    ["a farmyard animal"] = "potbelly pig",
+    
+    -- MISC LONG ANSWERS
+    ["name something you play in the park"] = "outdoor laser tag equipment battle royale challenge",
+    ["name something you can see in outer space"] = "cosmic microwave background gravitationally rounded objects",
+    ["name something kids spend most of their time"] = "playing with controlling toys",
+    ["name something you bring on camping"] = "tent pole repair sleeve"
+}
+
+-- Upgraded Fuzzy Logic
+local function getLongestAnswer(rawQuestion)
+    local normQ = normalize(rawQuestion)
+    
+    -- Strategy 1: Exact Match (Fastest)
+    if exactDatabase[normQ] then return exactDatabase[normQ] end
+
+    -- Strategy 2: Deep Keyword Scanning (If exact match fails)
+    if string.find(normQ, "movie") or string.find(normQ, "disney") then
+        return "the chronicles of narnia the lion the witch and the wardrobe"
+    elseif string.find(normQ, "country") or string.find(normQ, "nation") then
+        return "union of the soviet socialist republics"
+    elseif string.find(normQ, "subject") or string.find(normQ, "school") then
+        return "international baccalaureate middle years programme"
+    elseif string.find(normQ, "phobia") or string.find(normQ, "fear") then
+        return "hippopotomonstrosesquippedaliophobia"
+    elseif string.find(normQ, "animal") or string.find(normQ, "pet") then
+        return "brazilian salmon pink birdeating tarantula"
+    elseif string.find(normQ, "food") or string.find(normQ, "eat") or string.find(normQ, "burger") then
+        return "caramelized onions and american cheese"
+    elseif string.find(normQ, "pizza") then
+        return "roasted green pepper"
+    elseif string.find(normQ, "sport") or string.find(normQ, "game") then
+        return "outdoor laser tag equipment battle royale challenge"
+    elseif string.find(normQ, "color") then
+        return "metallic gasoline blue green"
+    elseif string.find(normQ, "shape") then
+        return "rhombicosidodecahedron"
+    elseif string.find(normQ, "space") or string.find(normQ, "planet") then
+        return "cosmic microwave background gravitationally rounded objects"
+    elseif string.find(normQ, "room") or string.find(normQ, "house") then
+        return "underground entertainment theater"
+    end
+
+    -- Strategy 3: The Ultimate Fallback
+    return config.ultimateFallback
+end
+
+-- =====================================================================
+-- DYNAMIC LOCATOR ENGINE
+-- =====================================================================
+
+local function findQuestionDynamic()
+    local playerGui = LocalPlayer:FindFirstChild("PlayerGui")
+    if not playerGui then return nil end
+
+    for _, v in pairs(playerGui:GetDescendants()) do
+        if v:IsA("TextLabel") and v.Visible and v.Text ~= "" then
+            local txt = string.lower(v.Text)
+            if string.find(txt, "name a") or string.find(txt, "type of") or string.find(txt, "something") or string.find(txt, "%?") or exactDatabase[normalize(v.Text)] then
+                return v.Text
+            end
+        end
+    end
+    return nil
+end
+
+local function typeAnswerDynamic(answer)
+    local playerGui = LocalPlayer:FindFirstChild("PlayerGui")
+    if not playerGui then return end
+
+    for _, v in pairs(playerGui:GetDescendants()) do
+        if v:IsA("TextBox") and v.Visible then
+            v.Text = answer
+            break
+        end
+    end
+end
+
+-- =====================================================================
+-- RAYFIELD UI INTERFACE
+-- =====================================================================
+local Window = Rayfield:CreateWindow({
+   Name = "Type or Die: Ultimate Brain",
+   LoadingTitle = "Loading Mega Database...",
+   LoadingSubtitle = "Rayfield Edition",
+   ConfigurationSaving = { Enabled = false },
+   KeySystem = false
+})
+
+local MainTab = Window:CreateTab("Resolver", 4483362458)
+
+local statusParagraph = MainTab:CreateParagraph({
+    Title = "Current Question", 
+    Content = "Waiting for scan..."
+})
+
+local answerParagraph = MainTab:CreateParagraph({
+    Title = "Resolved Answer", 
+    Content = "None"
+})
+
+MainTab:CreateButton({
+   Name = "Scan & Resolve",
+   Callback = function()
+       local currentQ = findQuestionDynamic()
+       
+       if currentQ then
+           statusParagraph:Set({Title = "Detected Question", Content = currentQ})
+           local answer = getLongestAnswer(currentQ)
+           answerParagraph:Set({Title = "Resolved Answer", Content = answer})
+           
+           if config.autoFill then
+               typeAnswerDynamic(answer)
+           end
+       else
+           statusParagraph:Set({Title = "Scanning Error", Content = "Could not find text question box. Try during an active round."})
+       end
+   end,
+})
+
+MainTab:CreateToggle({
+   Name = "Auto-Fill Game TextBox",
+   CurrentValue = false,
+   Flag = "AutoFillToggle", 
+   Callback = function(Value)
+       config.autoFill = Value
+   end,
+})
+
+Rayfield:Notify({
+   Title = "Mega Database Online",
+   Content = "Fuzzy logic and expanded dictionary loaded.",
+   Duration = 5,
+   Image = 4483362458,
+})
